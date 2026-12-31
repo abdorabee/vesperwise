@@ -27,7 +27,7 @@ Every directory under `app/(dashboard)` is in `PRIVATE_PAGE_SECTIONS`:
 
 ## Public pages
 
-Marketing and legal pages are public: `/`, `/pricing`, `/about`, `/contact`, `/docs`, `/privacy`, `/terms`, `/legal/*`, `/thank-you`, plus `/login` and `/signup`.
+Marketing and legal pages are public: `/`, `/pricing`, `/about`, `/contact`, `/docs`, `/privacy`, `/terms`, `/legal/*`, `/thank-you`, plus `/login`, `/signup` and `/signup/continue` (the last step of a Google sign-up that still needs consent to the terms).
 
 ## Public API patterns
 

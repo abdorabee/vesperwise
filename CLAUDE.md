@@ -2,7 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**Do not invent a different stack.** Auth is Clerk, AI is OpenRouter, brand lime is `#DFFF00`. README is the source of truth if this file drifts.
+README is the source of truth if this file drifts.
+
+## Before you decide or ship
+
+- Choosing between options: `.claude/skills/design-principles`, `project-goals`, `empirical-research`. If they do not answer it, ask once and record the answer there.
+- Building, reviewing and landing a change: `.claude/skills/factory`.
+- Rules that code can check are not repeated here. They live in `eslint.config.mjs` and `lib/repo-rules.test.ts` (stack, brand color, service-role client, provisioning failures, Clerk redirects) and `lib/route-access.test.ts` (private pages). Add new ones there, not in this file.
 
 ## Commands
 
@@ -83,14 +89,7 @@ Set `MOCK_SIGNALS=true` to skip all external signal API calls during development
 
 ### Signal Weights (`lib/scorer.ts`)
 
-Relative weights of the four time-bound triggers (`TRIGGER_WEIGHTS`, normalized over their total):
-
-| Signal     | Weight |
-|------------|--------|
-| funding    | 22     |
-| hiring     | 19     |
-| news       | 18     |
-| technology | 18     |
+Weights are `TRIGGER_WEIGHTS`, normalized over their total. The four time-bound triggers are funding, hiring, news and technology.
 
 Web and GitHub are context only; they do not add to the score.
 
@@ -100,14 +99,15 @@ Score decays 15% per month from `latestSignalDate`. Bands: HOT ≥75, WARM ≥50
 
 - `lib/types.ts` — all shared types and plan constants (`PLAN_CREDITS`, `PLAN_WATCHLIST_LIMIT`, `PLAN_RATE_LIMIT`)
 - `lib/supabase.ts` — `createSupabaseAdmin()` (service role, bypasses RLS). There is no cookie Supabase auth client; identity is Clerk.
-- `lib/user-provisioning.ts` — creates the `users` row for a Clerk id; callers must handle `{ ok: false }`
+- `lib/user-provisioning.ts` — creates the `users` row for a Clerk id
+- `lib/auth-routes.ts` — the paths and redirects handed to Clerk
 - `lib/cache.ts` — Supabase-backed cache; all cache operations are no-ops when `CACHE_DISABLED=true`
 - `lib/reasoning.ts` — OpenRouter wrapper; falls back to a mock summary if `OPENROUTER_API_KEY` is not set
 - `lib/signals/mock.ts` — deterministic mock signals seeded by domain string (used when `MOCK_SIGNALS=true`)
 
 ### Route Groups
 
-- `app/(auth)/` — login, signup pages (unauthenticated layout)
+- `app/(auth)/` — login, signup pages (unauthenticated layout). `/signup/continue` finishes a Google sign-up that still needs consent to the terms
 - `app/(dashboard)/` — dashboard, score, watchlist, bulk, api-keys, billing pages (authenticated layout)
 - `app/api/v1/` — public REST API (score single, bulk score, watchlist, prioritize)
 - `app/api/billing/` — Polar.sh checkout, top-up, and webhook handler
@@ -121,13 +121,9 @@ User identity is a Clerk `user_*` text id stored on `public.users.id`. `ensureUs
 
 Signed-in browser tests: `TEST_LOGIN_*` may hit Clerk MFA. Prefer a new signup on `/signup` (custom form, not `accounts.dev`). Open a temp inbox (`https://temp-mail.org` or `https://www.guerrillamail.com`), copy the address that appears, submit signup, then read the 6-digit Clerk code from the inbox below. Submit verify once and wait for `/dashboard`. Do not open `/onboarding` while signed out — outside production it is a read-only preview (`preview@example.com`).
 
-### Brand
-
-Lime accent is `#DFFF00` (`--accent` / `--iq-accent`). Hover is `#E8FF40`. Do not use `#D4FF3D`.
-
 ### Billing Model
 
-Plans: `free | starter | growth | pro | agency`. Credits are reset on subscription change (via Polar webhook `subscription.created`/`subscription.updated`). One-time top-ups increment credits without changing plan (via `order.paid` webhook). Credits are deducted per score request. Bulk jobs deduct credits equal to the company count upfront.
+Plans are the keys of `PLAN_CREDITS` in `lib/types.ts`; `agency` is granted, not sold. Credits are reset on subscription change (via Polar webhook `subscription.created`/`subscription.updated`). One-time top-ups increment credits without changing plan (via `order.paid` webhook). Credits are deducted per score request. Bulk jobs deduct credits equal to the company count upfront.
 
 ### Bulk Jobs
 

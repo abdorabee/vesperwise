@@ -55,6 +55,8 @@ export function SignupForm() {
       strategy: strategy as "oauth_google",
       redirectUrl: "/dashboard",
       redirectCallbackUrl: "/signup/sso-callback",
+      // The caption beside these buttons covers this; Clerk rejects a sign-up without consent.
+      legalAccepted: true,
     });
     if (error) fail(error.message);
   }
@@ -203,6 +205,10 @@ export function SignupForm() {
                   Continue with {oauthLabel(strategy)}
                 </Button>
               ))}
+              <p className="auth-form-caption" style={{ marginTop: 0 }}>
+                By continuing, you confirm you&apos;re 18 or older and agree to our <Link href="/terms">Terms of Service</Link> and
+                acknowledge our <Link href="/privacy">Privacy Policy</Link>.
+              </p>
               <div className="auth-divider">or</div>
             </div>
           ) : null}
@@ -309,7 +315,6 @@ export function SignupForm() {
           >
             {busy ? "Creating account…" : "Create account"}
           </Button>
-          {/* Covers the social sign-up buttons above too: any path that creates an account. */}
           <p className="auth-form-caption">
             By creating an account, you confirm you&apos;re 18 or older and agree to our <Link href="/terms">Terms of Service</Link> and
             acknowledge our <Link href="/privacy">Privacy Policy</Link>.
