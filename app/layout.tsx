@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { CookieBanner } from "@/components/cookie-banner";
+import { CLERK_REDIRECTS } from "@/lib/auth-routes";
 import { STARTING_PRICE } from "@/lib/plan-features";
 import "./globals.css";
 import "./theme-overrides.css";
@@ -107,21 +108,13 @@ export default function RootLayout({
   
   const clerkProps = isPreview && vercelUrl
     ? {
-        signInUrl: "/login",
-        signUpUrl: "/signup",
-        afterSignInUrl: "/dashboard",
-        afterSignUpUrl: "/dashboard",
+        ...CLERK_REDIRECTS,
         allowedRedirectOrigins: [
           `https://${vercelUrl}`,
           "https://www.vesperwise.com",
         ],
       }
-    : {
-        signInUrl: "/login",
-        signUpUrl: "/signup",
-        afterSignInUrl: "/dashboard",
-        afterSignUpUrl: "/dashboard",
-      };
+    : CLERK_REDIRECTS;
 
   return (
     <ClerkProvider {...clerkProps}>
